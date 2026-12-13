@@ -1,494 +1,344 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Авторские браузерные игры Окситанца. Код Наперегонки, Monstroloven, Колобродень и Скутумит.">
+    <meta name="theme-color" content="#111019">
     <title>Окситанец | Инди-игры</title>
-    <link rel="icon" href="images/Summer.png" type="image/x-icon">
+    <link rel="icon" href="images/Summer.png" type="image/png">
     <link rel="stylesheet" href="style.css">
-    <!-- Try to reduce aggressive caching for clients -->
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
-
-    <script>
-        // Lightweight cache-busting: append version to key assets and unregister SWs
-        (function(){
-            const VERSION = '20251225-1';
-            // update stylesheet and favicon immediately (best chance to affect requests)
-            try{
-                document.querySelectorAll('link[rel="stylesheet"]').forEach(l=>{
-                    try{ if (l.href && !l.href.includes('v=')) l.href = l.href + (l.href.includes('?') ? '&' : '?') + 'v=' + VERSION; }catch(e){}
-                });
-                document.querySelectorAll('link[rel~="icon"]').forEach(i=>{
-                    try{ if (i.href && !i.href.includes('v=')) i.href = i.href + (i.href.includes('?') ? '&' : '?') + 'v=' + VERSION; }catch(e){}
-                });
-            }catch(e){}
-
-            // update images after DOM parsed (so img elements exist)
-            document.addEventListener('DOMContentLoaded', function(){
-                try{
-                    document.querySelectorAll('img').forEach(img=>{
-                        try{
-                            if (img.dataset.cacheBust === 'false') return;
-                            if (img.src && !img.src.includes('v=')) img.src = img.src + (img.src.includes('?') ? '&' : '?') + 'v=' + VERSION;
-                        }catch(e){}
-                    });
-                }catch(e){}
-            });
-
-            // unregister any service workers (prevents SW-cached old assets)
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.getRegistrations().then(regs=>{ regs.forEach(r=> r.unregister()); }).catch(()=>{});
-            }
-        })();
-    </script>
-    <style>
-        @font-face {
-            font-family: 'Aqum';
-            src: url('fonts/Aqum.ttf') format('truetype');
-            font-weight: normal;
-            font-style: normal;
-            font-display: swap;
-        }
-        
-        @font-face {
-            font-family: 'Monomakh';
-            src: url('fonts/Monomakh.ttf') format('truetype');
-            font-weight: normal;
-            font-style: normal;
-            font-display: swap;
-        }
-        
-        @font-face {
-            font-family: 'Goznak';
-            src: url('fonts/Goznak.ttf') format('truetype');
-            font-weight: normal;
-            font-style: normal;
-            font-display: swap;
-        }
-
-        @font-face {
-            font-family: 'Fet';
-            src: url('fonts/Fet.ttf') format('truetype');
-            font-weight: normal;
-            font-style: normal;
-            font-display: swap;
-        }
-
-        @font-face {
-            font-family: 'Chef';
-            src: url('fonts/Chef.ttf') format('truetype');
-            font-weight: normal;
-            font-style: normal;
-            font-display: swap;
-        }
-    </style>
+    <script src="site.js" defer></script>
 </head>
-<body>
-    <!-- Шапка -->
-    <header>
-        <div class="container">
-            <nav>
-                <div class="logo">
-                    <img src="images/Summer.png" alt="Логотип" class="logo-icon">
-                    <span class="aqum-font">Окситанец</span>
-                </div>
-                <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav">☰</button>
-                <div class="nav-links" id="main-nav">
-                    <div class="dropdown" tabindex="0">
-                        <a href="#games" class="dropbtn aqum-font" aria-haspopup="true" aria-expanded="false">Игры ▾</a>
-                        <div class="dropdown-content" role="menu" aria-label="Игры">
-                            <a href="#monstroloven" class="aqum-font dropdown-horror" role="menuitem">
-                                <img src="images/monstroloven_icon.png" alt="Monstroloven" class="dropdown-icon"> Monstroloven
-                            </a>
-                            <a href="#kolobroden" class="aqum-font dropdown-maze" role="menuitem">
-                                <img src="images/kolobroden_icon.png" alt="Kolobroden" class="dropdown-icon"> Колобродень
-                            </a>
-                            <a href="#skutumit" class="aqum-font dropdown-shooter" role="menuitem">
-                                <img src="images/skutumit_icon.png" alt="Skutumit" class="dropdown-icon"> Скутумит
-                            </a>
-                            <a href="#kodnaperegonki" class="aqum-font dropdown-racing" role="menuitem">
-                                <img src="images/kot_icon.png" alt="Kodnaperegonki" class="dropdown-icon"> Код Наперегонки
-                            </a>
-                        </div>
-                    </div>
-                    <a href="#contact" class="aqum-font">Контакты</a>
-                </div>
+<body id="top">
+    <a class="skip-link" href="#main">К содержанию</a>
+    <header class="site-header">
+        <div class="shell header-inner">
+            <a class="wordmark" href="#top">
+                <img src="images/Summer.png" alt="" width="34" height="34">
+                Окситанец
+            </a>
+            <nav aria-label="Основная навигация">
+                <a href="#games">Игры</a>
+                <a href="#contact">Контакты</a>
             </nav>
         </div>
     </header>
 
-    <!-- Секция с играми -->
-    <section class="games-section" id="games">
-        <div class="container">
-            <!-- Filter tabs -->
-            <div class="tabs" role="tablist" aria-label="Фильтр игр">
-                <button class="tab active" data-filter="all" role="tab" aria-selected="true">Все</button>
-                <button class="tab" data-filter="horror" role="tab">Хоррор</button>
-                <button class="tab" data-filter="maze" role="tab">Лабиринт</button>
-                <button class="tab" data-filter="shooter" role="tab">Стрелялка</button>
-                <button class="tab" data-filter="puzzle" role="tab">Головоломка</button>
+    <main id="main">
+        <section class="world world--notebook" id="kodnaperegonki" aria-labelledby="kodnaperegonki-title">
+            <div class="shell world-inner">
+                <div class="world-copy">
+                    <p class="world-label"><span class="featured-label">Главная игра</span> <span>Головоломка</span></p>
+                    <h1 class="world-title" id="kodnaperegonki-title">Код<br><span class="hero-title-line">Наперегонки</span></h1>
+                    <p class="world-intro">Кот из школьной тетради ожил. Напиши алгоритм и проведи его через лабиринт к колбасе.</p>
+                    <div class="world-actions">
+                        <a class="button button--play" href="https://kod-naperegonki.netlify.app/" aria-label="Играть в «Код Наперегонки»">
+                            <span class="play-icon" aria-hidden="true"></span> Играть
+                        </a>
+                        <a class="button button--about" href="#kodnaperegonki-about">Об игре <span aria-hidden="true">↓</span></a>
+                    </div>
+                </div>
+                <div class="world-art">
+                    <a class="world-image notebook-launch" href="https://kod-naperegonki.netlify.app/" aria-label="Играть в «Код Наперегонки»">
+                        <img src="images/kot_title.jpg" alt="" width="1280" height="720" fetchpriority="high">
+                        <img class="notebook-sticker" src="images/kot_icon.png" width="88" height="88" alt="">
+                    </a>
+                </div>
             </div>
+            <section class="game-about shell" id="kodnaperegonki-about" tabindex="-1" aria-labelledby="kodnaperegonki-about-title">
+                <div class="about-header">
+                    <h2 id="kodnaperegonki-about-title">Об игре «Код Наперегонки»</h2>
+                    <a href="#kodnaperegonki">Свернуть <span aria-hidden="true">↑</span></a>
+                </div>
+                <div class="about-layout">
+                    <div class="game-story">
+                        <p>Идет третий урок. Алгебра... Тоска смертная. Хочу есть. Хочу спать. Хочу домой. Эхх, ладно, лучше порисую на полях — и то пользы больше будет</p>
+                        <p>Вот тут будет кот 🐱</p>
+                        <p>Вот там пусть колбаса лежит</p>
+                        <p>А между ними — лабиринт, чтобы жизнь малиной не казалась</p>
+                        <p><span aria-hidden="true">⭐</span> <strong>То ли от недосыпа, то ли потому что кое-кто всё перепутал и рисовал в странной тетрадке по информатике, но рисунок кота вдруг ожил. И по нему видно, что без колбасы он отсюда не уйдёт</strong></p>
+                        <p>Оказалось, в этом мире всё работает по законам программирования:</p>
+                        <p>Кот понимает код</p>
+                        <p><span aria-hidden="true">⭐</span> <strong>Теперь нужно написать алгоритм, чтобы пройти лабиринт с колбасой и накормить кота</strong></p>
+                        <p>Ну уж всяко интереснее, чем системы уравнений... за дело!</p>
+                    </div>
+                    <div class="gallery">
+                        <h3>Кадры из игры</h3>
+                        <ul class="gallery-grid" aria-label="Кадры из игры «Код Наперегонки»">
+                            <li>
+                                <a href="images/kot_1.jpg" aria-label="Увеличить кадр 1 из игры «Код Наперегонки»">
+                                    <img src="images/kot_1.jpg" alt="Кадр 1 из игры «Код Наперегонки»" loading="lazy" decoding="async">
+                                </a>
+                            </li>
+                            <li>
+                                <a href="images/kot_2.jpg" aria-label="Увеличить кадр 2 из игры «Код Наперегонки»">
+                                    <img src="images/kot_2.jpg" alt="Кадр 2 из игры «Код Наперегонки»" loading="lazy" decoding="async">
+                                </a>
+                            </li>
+                            <li>
+                                <a href="images/kot_3.jpg" aria-label="Увеличить кадр 3 из игры «Код Наперегонки»">
+                                    <img src="images/kot_3.jpg" alt="Кадр 3 из игры «Код Наперегонки»" loading="lazy" decoding="async">
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </section>
 
-            <div class="games-list">
-                
-                <!-- Игра 1 -->
-                <div class="game-card game-card-horror" id="monstroloven" data-genre="horror">
-                    <div class="game-cover-container">
-                        <div class="game-cover">
-                            <img src="images/monstroloven_title.png" alt="Monstroloven" class="game-title-image">
-                        </div>
-                    </div>
-                    
-                    <div class="game-content">
-                        <div class="game-header">
-                            <h3 class="game-title aqum-font">Monstroloven</h3>
-                            <span class="game-genre aqum-font">Хоррор</span>
-                        </div>
-                        
-                        <div class="game-description game-description-monstroloven">
-                            <p>"История про мой сломанный городок"</p>
-                            <p>Привет. Меня зовут... ну, неважно. Я из того самого городка за стеной, где все друг друга знают, а по воскресеньям пахнет жареным барашком</p>
-                            <p><span class="icon">*</span> <strong>Как всё было</strong><br>Жили спокойно. Хлеб пекли, в бога молились – обычное дело. Даже когда небо дало трещину, никто не паниковал</p>
-                            <p>Пока не начали пропадать животные</p>
-                            <p><span class="icon">*</span> <strong>Тревожный звоночек</strong><br>Старый пастух Ахмед клялся, что видел, как его собака "встала на задние лапы и заговорила клинописью". Мы смеялись</p>
-                            <p>Потом Ахмеда нашли без головы</p>
-                            <p><span class="icon">*</span> <strong>Стены</strong><br>А потом пришли солдаты и за одну ночь построили эти чёртовы стены. Говорили: "Для вашей же безопасности". Но почему-то оставили нас внутри – вместе с ними</p>
-                            <p><span class="icon">*</span> <strong>Как теперь живём</strong><br>Теперь мы прячемся по подвалам. Расставляем капканы и надеемся, что проживём ещё хотя бы одну ночь</p>
-                            <p>А я просто хочу понять:</p>
-                            <ul>
-                                <li>Кто на самом деле построил эти стены?</li>
-                                <li>Почему укусы этих тварей заставляют людей... меняться?</li>
-                                <li>И главное – зачем все монстры каждую ночь идут к старой башне в центре города?</li>
-                            </ul>
-                        </div>
-                        
-                        <div class="carousel">
-                            <div class="carousel-images">
-                                <img src="images/monstroloven_0.png" alt="Скриншот 0" class="active" loading="lazy">
-                                <img src="images/monstroloven_1.png" alt="Скриншот 1" loading="lazy">
-                                <img src="images/monstroloven_2.png" alt="Скриншот 2" loading="lazy">
-                                <img src="images/monstroloven_3.png" alt="Скриншот 3" loading="lazy">
-                            </div>
-                            <button class="carousel-prev">&lt;</button>
-                            <button class="carousel-next">&gt;</button>
-                            <div class="carousel-dots"></div>
-                        </div>
-                        
-                        <div class="game-meta">
-                            <a href="https://monstroloven.netlify.app/" class="btn">Играть</a>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Игра 2 -->
-                <div class="game-card game-card-maze" id="kolobroden" data-genre="maze">
-                    <div class="game-cover-container">
-                        <div class="game-cover">
-                            <img src="images/kolo_title.jpg" alt="Kolobroden" class="game-title-image">
-                        </div>
-                    </div>
-                    
-                    <div class="game-content">
-                        <div class="game-header">
-                            <h3 class="game-title aqum-font">Колобродень</h3>
-                            <span class="game-genre aqum-font">Лабиринт</span>
-                        </div>
-                        
-                        <div class="game-description game-description-goznak">
-                            <p><span class="icon">☀️</span> Два королевства, скованные вековой враждой, бьются за господство над континентом</p>
-                            <p><span class="icon">🛡️</span> От хмурых северных морей до непролазных южных чащоб — вся граница звенит сталью и грохотом доспехов</p>
-                            <p>Но на самой линии фронта высится Замок Без Имени</p>
-                            <p>Древние летописи шепчут: в его сердце хранится оружие, смеющееся над законами войны</p>
-                            <p>То, что в народе зовётся не иначе как «Выбиватель Душ»</p>
-                            <p>Смельчаки и королевские отряды год за годом бесследно исчезали за его стенами</p>
-                            <p>Никто не вернулся.</p>
-                            
-                            <p style="margin-top: 1.5rem;">Теперь ваш черёд, агент <span class="icon">🎩</span></p>
-                            <p>Станете легендой...</p>
-                            <p>...или очередной её частью?</p>
-                        </div>
-                        
-                        <div class="carousel">
-                            <div class="carousel-images">
-                                <img src="images/kolo_1.jpg" alt="Скриншот 1" class="active" loading="lazy">
-                                <img src="images/kolo_2.jpg" alt="Скриншот 2" loading="lazy">
-                                <img src="images/kolo_3.jpg" alt="Скриншот 3" loading="lazy">
-                            </div>
-                            <button class="carousel-prev">&lt;</button>
-                            <button class="carousel-next">&gt;</button>
-                            <div class="carousel-dots"></div>
-                        </div>
-                        
-                        <div class="game-meta">
-                            <a href="https://kolobroden.netlify.app/" class="btn">Играть</a>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Игра 3 -->
-                <div class="game-card game-card-shooter" id="skutumit" data-genre="shooter">
-                    <div class="game-cover-container">
-                        <div class="game-cover">
-                            <img src="images/skutumit_title.jpg" alt="Skutumit" class="game-title-image">
-                        </div>
-                    </div>
-                    
-                    <div class="game-content">
-                        <div class="game-header">
-                            <h3 class="game-title aqum-font">Скутумит</h3>
-                            <span class="game-genre aqum-font">Стрелялка</span>
-                        </div>
-                        
-                        <div class="game-description game-description-goznak">
-                            <p><span class="icon">☀️</span> Саммерсетшир, наш заклятый враг, обрушился на наши земли по всей границе</p>
-                            <p>Их армии, ковавшие мечи годами, теперь рвут нашу оборону. Их атаки стремительны... и, увы, чудовищно успешны</p>
-                            <p><span class="icon">🛡️</span> Наши полки терпят поражение за поражением.</p>
-                            <p>Бастионы, что стояли веками, пали. Войска отступают — к последним рубежам</p>
-                            <p><span class="icon">🔥</span> Но хуже всего — их новое оружие</p>
-                            <p>То ли катапульты, то ли адские машины — укрепления рассыпаются в алых вспышках. Это точно тёмные силы</p>
-                            <p><span class="icon">🍷</span> Однако... есть один шанс.</p>
-                            <p>На окраине Астуриона стоит мраморный замок. Его хозяин — барон-отступник, что десятилетия чихать хотел на королевские указы. Говорят, в его подвалах хранится зелье:</p>
-                            <ul>
-                                <li>Капля — и солдат становится неуязвимым</li>
-                                <li>Глоток — и армия превращается в богов войны</li>
-                            </ul>
-                            
-                            <p style="margin-top: 1.5rem;">Но беда в том, что этот упырь не станет помогать нам просто так. Придётся действовать силой... или хитростью</p>
-                        </div>
-                        
-                        <div class="carousel">
-                            <div class="carousel-images">
-                                <img src="images/skutumit_0.jpg" alt="Скриншот 0" class="active" loading="lazy">
-                                <img src="images/skutumit_1.jpg" alt="Скриншот 1" loading="lazy">
-                                <img src="images/skutumit_2.jpg" alt="Скриншот 2" loading="lazy">
-                                <img src="images/skutumit_3.jpg" alt="Скриншот 3" loading="lazy">
-                            </div>
-                            <button class="carousel-prev">&lt;</button>
-                            <button class="carousel-next">&gt;</button>
-                            <div class="carousel-dots"></div>
-                        </div>
-                        
-                        <div class="game-meta">
-                            <a href="https://skutumit.netlify.app/" class="btn">Играть</a>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Игра 4 -->
-                <div class="game-card game-card-racing" id="kodnaperegonki" data-genre="puzzle">
-                    <div class="game-cover-container">
-                        <div class="game-cover">
-                            <img src="images/kot_title.jpg" alt="Kodnaperegonki" class="game-title-image">
-                        </div>
-                    </div>
-                    
-                    <div class="game-content">
-                        <div class="game-header">
-                            <h3 class="game-title aqum-font">Код Наперегонки</h3>
-                            <span class="game-genre aqum-font">Головоломка</span>
-                        </div>
-                        
-                        <div class="game-description game-description-kot">
-                            <p>Идет третий урок. Алгебра... Тоска смертная. Хочу есть. Хочу спать. Хочу домой. Эхх, ладно, лучше порисую на полях — и то пользы больше будет</p>
-                            <p>Вот тут будет кот 🐱</p>
-                            <p>Вот там пусть колбаса лежит</p>
-                            <p>А между ними — лабиринт, чтобы жизнь малиной не казалась</p>
-                            <p><span class="icon">⭐</span> <strong>То ли от недосыпа, то ли потому что кое-кто всё перепутал и рисовал в странной тетрадке по информатике, но рисунок кота вдруг ожил. И по нему видно, что без колбасы он отсюда не уйдёт</strong></p>
-                            <p>Оказалось, в этом мире всё работает по законам программирования:</p>
-                            <p>Кот понимает код</p>
-                            <p><span class="icon">⭐</span> <strong>Теперь нужно написать алгоритм, чтобы пройти лабиринт с колбасой и накормить кота</strong></p>
-                            <p>Ну уж всяко интереснее, чем системы уравнений... за дело!</p>
-                        </div>
-                        
-                        <div class="carousel">
-                            <div class="carousel-images">
-                                <img src="images/kot_1.jpg" alt="Скриншот 1" class="active" loading="lazy">
-                                <img src="images/kot_2.jpg" alt="Скриншот 2" loading="lazy">
-                                <img src="images/kot_3.jpg" alt="Скриншот 3" loading="lazy">
-                            </div>
-                            <button class="carousel-prev">&lt;</button>
-                            <button class="carousel-next">&gt;</button>
-                            <div class="carousel-dots"></div>
-                        </div>
-                        
-                        <div class="game-meta">
-                            <a href="https://kod-naperegonki.netlify.app/" class="btn">Играть</a>
-                        </div>
-                    </div>
-                </div>
+        <nav class="world-nav" id="games" aria-label="Перейти к игре">
+            <div class="shell world-nav-inner">
+                <h2>Другие миры</h2>
+                <a href="#monstroloven">
+                    <img src="images/monstroloven_icon.png" alt="" width="30" height="30">
+                    <span>Monstroloven</span>
+                    <span class="jump-arrow" aria-hidden="true">↓</span>
+                </a>
+                <a href="#kolobroden">
+                    <img src="images/kolobroden_icon.png" alt="" width="30" height="30">
+                    <span>Колобродень</span>
+                    <span class="jump-arrow" aria-hidden="true">↓</span>
+                </a>
+                <a href="#skutumit">
+                    <img src="images/skutumit_icon.png" alt="" width="30" height="30">
+                    <span>Скутумит</span>
+                    <span class="jump-arrow" aria-hidden="true">↓</span>
+                </a>
             </div>
-        </div>
-    </section>
+        </nav>
 
-    <!-- Модальное окно для галереи -->
-    <div id="imageModal" class="modal">
-        <span class="close" onclick="closeModal()">&times;</span>
-        <img class="modal-content" id="modalImage">
-    </div>
-
-    <!-- Подвал -->
-    <footer id="contact">
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-section">
-                    <h3 class="aqum-font">Контакты</h3>
-                    <div class="footer-links">
-                        <a href="http://t.me/occitanian_world" class="aqum-font">Телеграм-канал</a>
-                        <a href="mailto:kolobroden@gmail.com" class="aqum-font"><b>Почта</b></a>
+        <section class="world world--horror" id="monstroloven" aria-labelledby="monstroloven-title">
+            <div class="shell world-inner">
+                <div class="world-copy">
+                    <p class="world-label">Хоррор</p>
+                    <h2 class="world-title" id="monstroloven-title">Monstroloven</h2>
+                    <p class="world-intro">За одну ночь город обнесли стеной. Теперь по улицам бродят твари, а все следы ведут к старой башне.</p>
+                    <div class="world-actions">
+                        <a class="button button--play" href="https://monstroloven.netlify.app/" aria-label="Играть в «Monstroloven»">
+                            <span class="play-icon" aria-hidden="true"></span> Играть
+                        </a>
+                        <a class="button button--about" href="#monstroloven-about">Об игре <span aria-hidden="true">↓</span></a>
+                    </div>
+                </div>
+                <div class="world-art">
+                    <div class="world-image">
+                        <img src="images/monstroloven_title.png" alt="Два силуэта на фоне красного неба перед закатом" width="1024" height="576" loading="lazy" decoding="async">
                     </div>
                 </div>
             </div>
-            
-            <div class="copyright">
-                <p><span class="aqum-font">&copy; <span id="current-year"></span> Occitanian. Все права конечно же защищены</span></p>
+            <section class="game-about shell" id="monstroloven-about" tabindex="-1" aria-labelledby="monstroloven-about-title">
+                <div class="about-header">
+                    <h2 id="monstroloven-about-title">Об игре «Monstroloven»</h2>
+                    <a href="#monstroloven">Свернуть <span aria-hidden="true">↑</span></a>
+                </div>
+                <div class="about-layout">
+                    <div class="game-story">
+                        <p>"История про мой сломанный городок"</p>
+                        <p>Привет. Меня зовут... ну, неважно. Я из того самого городка за стеной, где все друг друга знают, а по воскресеньям пахнет жареным барашком</p>
+                        <p><span aria-hidden="true">*</span> <strong>Как всё было</strong><br>Жили спокойно. Хлеб пекли, в бога молились – обычное дело. Даже когда небо дало трещину, никто не паниковал</p>
+                        <p>Пока не начали пропадать животные</p>
+                        <p><span aria-hidden="true">*</span> <strong>Тревожный звоночек</strong><br>Старый пастух Ахмед клялся, что видел, как его собака "встала на задние лапы и заговорила клинописью". Мы смеялись</p>
+                        <p>Потом Ахмеда нашли без головы</p>
+                        <p><span aria-hidden="true">*</span> <strong>Стены</strong><br>А потом пришли солдаты и за одну ночь построили эти чёртовы стены. Говорили: "Для вашей же безопасности". Но почему-то оставили нас внутри – вместе с ними</p>
+                        <p><span aria-hidden="true">*</span> <strong>Как теперь живём</strong><br>Теперь мы прячемся по подвалам. Расставляем капканы и надеемся, что проживём ещё хотя бы одну ночь</p>
+                        <p>А я просто хочу понять:</p>
+                        <ul>
+                            <li>Кто на самом деле построил эти стены?</li>
+                            <li>Почему укусы этих тварей заставляют людей... меняться?</li>
+                            <li>И главное – зачем все монстры каждую ночь идут к старой башне в центре города?</li>
+                        </ul>
+                    </div>
+                    <div class="gallery">
+                        <h3>Кадры из игры</h3>
+                        <ul class="gallery-grid" aria-label="Кадры из игры «Monstroloven»">
+                            <li>
+                                <a href="images/monstroloven_0.png" aria-label="Увеличить кадр 1 из игры «Monstroloven»">
+                                    <img src="images/monstroloven_0.png" alt="Кадр 1 из игры «Monstroloven»" loading="lazy" decoding="async">
+                                </a>
+                            </li>
+                            <li>
+                                <a href="images/monstroloven_1.png" aria-label="Увеличить кадр 2 из игры «Monstroloven»">
+                                    <img src="images/monstroloven_1.png" alt="Кадр 2 из игры «Monstroloven»" loading="lazy" decoding="async">
+                                </a>
+                            </li>
+                            <li>
+                                <a href="images/monstroloven_2.png" aria-label="Увеличить кадр 3 из игры «Monstroloven»">
+                                    <img src="images/monstroloven_2.png" alt="Кадр 3 из игры «Monstroloven»" loading="lazy" decoding="async">
+                                </a>
+                            </li>
+                            <li>
+                                <a href="images/monstroloven_3.png" aria-label="Увеличить кадр 4 из игры «Monstroloven»">
+                                    <img src="images/monstroloven_3.png" alt="Кадр 4 из игры «Monstroloven»" loading="lazy" decoding="async">
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <section class="world world--castle" id="kolobroden" aria-labelledby="kolobroden-title">
+            <div class="shell world-inner">
+                <div class="world-copy">
+                    <p class="world-label">Лабиринт</p>
+                    <h2 class="world-title" id="kolobroden-title">Колобродень</h2>
+                    <p class="world-intro">Два королевства ведут войну, а между ними стоит Замок Без Имени. В его стенах исчезали целые отряды. Теперь ваш черёд, агент.</p>
+                    <div class="world-actions">
+                        <a class="button button--play" href="https://kolobroden.netlify.app/" aria-label="Играть в «Колобродень»">
+                            <span class="play-icon" aria-hidden="true"></span> Играть
+                        </a>
+                        <a class="button button--about" href="#kolobroden-about">Об игре <span aria-hidden="true">↓</span></a>
+                    </div>
+                </div>
+                <div class="world-art">
+                    <div class="world-image">
+                        <img src="images/kolo_title.jpg" alt="Чёрный замок и освещённое лиловым окно башни" width="800" height="451" loading="lazy" decoding="async">
+                    </div>
+                </div>
             </div>
+            <section class="game-about shell" id="kolobroden-about" tabindex="-1" aria-labelledby="kolobroden-about-title">
+                <div class="about-header">
+                    <h2 id="kolobroden-about-title">Об игре «Колобродень»</h2>
+                    <a href="#kolobroden">Свернуть <span aria-hidden="true">↑</span></a>
+                </div>
+                <div class="about-layout">
+                    <div class="game-story">
+                        <p><span aria-hidden="true">☀️</span> Два королевства, скованные вековой враждой, бьются за господство над континентом</p>
+                        <p><span aria-hidden="true">🛡️</span> От хмурых северных морей до непролазных южных чащоб — вся граница звенит сталью и грохотом доспехов</p>
+                        <p>Но на самой линии фронта высится Замок Без Имени</p>
+                        <p>Древние летописи шепчут: в его сердце хранится оружие, смеющееся над законами войны</p>
+                        <p>То, что в народе зовётся не иначе как «Выбиватель Душ»</p>
+                        <p>Смельчаки и королевские отряды год за годом бесследно исчезали за его стенами</p>
+                        <p>Никто не вернулся.</p>
+
+                        <p>Теперь ваш черёд, агент <span aria-hidden="true">🎩</span></p>
+                        <p>Станете легендой...</p>
+                        <p>...или очередной её частью?</p>
+                    </div>
+                    <div class="gallery">
+                        <h3>Кадры из игры</h3>
+                        <ul class="gallery-grid" aria-label="Кадры из игры «Колобродень»">
+                            <li>
+                                <a href="images/kolo_1.jpg" aria-label="Увеличить кадр 1 из игры «Колобродень»">
+                                    <img src="images/kolo_1.jpg" alt="Кадр 1 из игры «Колобродень»" loading="lazy" decoding="async">
+                                </a>
+                            </li>
+                            <li>
+                                <a href="images/kolo_2.jpg" aria-label="Увеличить кадр 2 из игры «Колобродень»">
+                                    <img src="images/kolo_2.jpg" alt="Кадр 2 из игры «Колобродень»" loading="lazy" decoding="async">
+                                </a>
+                            </li>
+                            <li>
+                                <a href="images/kolo_3.jpg" aria-label="Увеличить кадр 3 из игры «Колобродень»">
+                                    <img src="images/kolo_3.jpg" alt="Кадр 3 из игры «Колобродень»" loading="lazy" decoding="async">
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <section class="world world--frontier" id="skutumit" aria-labelledby="skutumit-title">
+            <div class="shell world-inner">
+                <div class="world-copy">
+                    <p class="world-label">Стрелялка</p>
+                    <h2 class="world-title" id="skutumit-title">Скутумит</h2>
+                    <p class="world-intro">Саммерсетшир прорвал оборону. Шанс переломить войну лежит в подвалах мраморного замка, где барон хранит зелье неуязвимости.</p>
+                    <div class="world-actions">
+                        <a class="button button--play" href="https://skutumit.netlify.app/" aria-label="Играть в «Скутумит»">
+                            <span class="play-icon" aria-hidden="true"></span> Играть
+                        </a>
+                        <a class="button button--about" href="#skutumit-about">Об игре <span aria-hidden="true">↓</span></a>
+                    </div>
+                </div>
+                <div class="world-art">
+                    <div class="world-image">
+                        <img src="images/skutumit_title.jpg" alt="Белый замок среди зелёных холмов" width="1344" height="768" loading="lazy" decoding="async">
+                    </div>
+                </div>
+            </div>
+            <section class="game-about shell" id="skutumit-about" tabindex="-1" aria-labelledby="skutumit-about-title">
+                <div class="about-header">
+                    <h2 id="skutumit-about-title">Об игре «Скутумит»</h2>
+                    <a href="#skutumit">Свернуть <span aria-hidden="true">↑</span></a>
+                </div>
+                <div class="about-layout">
+                    <div class="game-story">
+                        <p><span aria-hidden="true">☀️</span> Саммерсетшир, наш заклятый враг, обрушился на наши земли по всей границе</p>
+                        <p>Их армии, ковавшие мечи годами, теперь рвут нашу оборону. Их атаки стремительны... и, увы, чудовищно успешны</p>
+                        <p><span aria-hidden="true">🛡️</span> Наши полки терпят поражение за поражением.</p>
+                        <p>Бастионы, что стояли веками, пали. Войска отступают — к последним рубежам</p>
+                        <p><span aria-hidden="true">🔥</span> Но хуже всего — их новое оружие</p>
+                        <p>То ли катапульты, то ли адские машины — укрепления рассыпаются в алых вспышках. Это точно тёмные силы</p>
+                        <p><span aria-hidden="true">🍷</span> Однако... есть один шанс.</p>
+                        <p>На окраине Астуриона стоит мраморный замок. Его хозяин — барон-отступник, что десятилетия чихать хотел на королевские указы. Говорят, в его подвалах хранится зелье:</p>
+                        <ul>
+                            <li>Капля — и солдат становится неуязвимым</li>
+                            <li>Глоток — и армия превращается в богов войны</li>
+                        </ul>
+
+                        <p>Но беда в том, что этот упырь не станет помогать нам просто так. Придётся действовать силой... или хитростью</p>
+                    </div>
+                    <div class="gallery">
+                        <h3>Кадры из игры</h3>
+                        <ul class="gallery-grid" aria-label="Кадры из игры «Скутумит»">
+                            <li>
+                                <a href="images/skutumit_0.jpg" aria-label="Увеличить кадр 1 из игры «Скутумит»">
+                                    <img src="images/skutumit_0.jpg" alt="Кадр 1 из игры «Скутумит»" loading="lazy" decoding="async">
+                                </a>
+                            </li>
+                            <li>
+                                <a href="images/skutumit_1.jpg" aria-label="Увеличить кадр 2 из игры «Скутумит»">
+                                    <img src="images/skutumit_1.jpg" alt="Кадр 2 из игры «Скутумит»" loading="lazy" decoding="async">
+                                </a>
+                            </li>
+                            <li>
+                                <a href="images/skutumit_2.jpg" aria-label="Увеличить кадр 3 из игры «Скутумит»">
+                                    <img src="images/skutumit_2.jpg" alt="Кадр 3 из игры «Скутумит»" loading="lazy" decoding="async">
+                                </a>
+                            </li>
+                            <li>
+                                <a href="images/skutumit_3.jpg" aria-label="Увеличить кадр 4 из игры «Скутумит»">
+                                    <img src="images/skutumit_3.jpg" alt="Кадр 4 из игры «Скутумит»" loading="lazy" decoding="async">
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+    </main>
+
+    <footer class="site-footer" id="contact">
+        <div class="shell">
+            <div class="footer-main">
+                <div>
+                    <h2>Контакты</h2>
+                    <p>Окситанец · Авторские игры</p>
+                </div>
+                <div class="footer-links">
+                    <a href="https://t.me/occitanian_world">Телеграм-канал <span aria-hidden="true">↗</span></a>
+                    <a href="mailto:kolobroden@gmail.com">Почта <span aria-hidden="true">↗</span></a>
+                </div>
+            </div>
+            <p class="copyright">© <span id="current-year">2026</span> Occitanian. Все права конечно же защищены</p>
         </div>
     </footer>
-
-    <script>
-        // Helper: set active nav link
-        function setActiveNavLink(hash) {
-            document.querySelectorAll('nav .aqum-font').forEach(a => a.classList.remove('active-link'));
-            const target = document.querySelector('a[href="' + hash + '"]');
-            if (target) target.classList.add('active-link');
-        }
-
-        // Modal gallery
-        function openModal(img) {
-            const modal = document.getElementById('imageModal');
-            const modalImg = document.getElementById('modalImage');
-            modal.style.display = 'block';
-            modalImg.src = img.src;
-            modalImg.alt = img.alt || '';
-        }
-        function closeModal() { document.getElementById('imageModal').style.display = 'none'; }
-        document.querySelector('.close').addEventListener('click', closeModal);
-        window.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-        window.addEventListener('click', function(event) { const modal = document.getElementById('imageModal'); if (event.target === modal) closeModal(); });
-
-        // Smooth scroll + active link
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function(e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    window.scrollTo({ top: target.offsetTop - 80, behavior: 'smooth' });
-                    setActiveNavLink(this.getAttribute('href'));
-                }
-            });
-        });
-
-        // Footer year
-        const yearEl = document.getElementById('current-year'); if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-        // Accessible dropdowns and mobile nav
-        document.querySelectorAll('.dropdown').forEach(drop => {
-            const btn = drop.querySelector('.dropbtn');
-            const content = drop.querySelector('.dropdown-content');
-            function close() { drop.classList.remove('open'); if (btn) btn.setAttribute('aria-expanded','false'); }
-            function open() { drop.classList.add('open'); if (btn) btn.setAttribute('aria-expanded','true'); }
-            if (btn) btn.addEventListener('click', function(e){ e.preventDefault(); drop.classList.toggle('open'); btn.setAttribute('aria-expanded', drop.classList.contains('open')); });
-            drop.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drop.classList.toggle('open'); } });
-            document.addEventListener('click', function(ev){ if (!drop.contains(ev.target)) close(); });
-            if (content) content.addEventListener('click', e => e.stopPropagation());
-        });
-        const navToggle = document.querySelector('.nav-toggle');
-        const mainNav = document.getElementById('main-nav');
-        if (navToggle && mainNav) {
-            navToggle.addEventListener('click', function(){ const expanded = this.getAttribute('aria-expanded') === 'true'; this.setAttribute('aria-expanded', String(!expanded)); mainNav.classList.toggle('open'); });
-        }
-
-        // Carousels with dots, keyboard, autoplay and swipe support
-        document.querySelectorAll('.carousel').forEach(carousel => {
-            const images = carousel.querySelector('.carousel-images');
-            const imagesCount = images.children.length;
-            const prevBtn = carousel.querySelector('.carousel-prev');
-            const nextBtn = carousel.querySelector('.carousel-next');
-            const dotsContainer = carousel.querySelector('.carousel-dots');
-            let currentIndex = 0; let autoplayTimer = null; const AUTOPLAY_MS = 4500;
-
-            for (let i = 0; i < imagesCount; i++) {
-                const dot = document.createElement('span');
-                dot.classList.add('dot');
-                if (i === 0) dot.classList.add('active');
-                dot.addEventListener('click', () => goToSlide(i));
-                dotsContainer.appendChild(dot);
-            }
-
-            const dots = dotsContainer.querySelectorAll('.dot');
-
-            function goToSlide(index){
-                currentIndex = index;
-                images.style.transform = `translateX(-${currentIndex * 100}%)`;
-                dots.forEach((d,i)=> d.classList.toggle('active', i===currentIndex));
-            }
-
-            function nextSlide(){ currentIndex = (currentIndex + 1) % imagesCount; goToSlide(currentIndex); }
-            function prevSlide(){ currentIndex = (currentIndex - 1 + imagesCount) % imagesCount; goToSlide(currentIndex); }
-
-            if (prevBtn) prevBtn.addEventListener('click', prevSlide);
-            if (nextBtn) nextBtn.addEventListener('click', nextSlide);
-
-            images.querySelectorAll('img').forEach(img => img.addEventListener('click', function(){ openModal(this); }));
-
-            function startAutoplay(){ stopAutoplay(); autoplayTimer = setInterval(nextSlide, AUTOPLAY_MS); }
-            function stopAutoplay(){ if (autoplayTimer) { clearInterval(autoplayTimer); autoplayTimer = null; } }
-
-            carousel.addEventListener('mouseenter', stopAutoplay);
-            carousel.addEventListener('mouseleave', startAutoplay);
-            carousel.setAttribute('tabindex','0');
-            carousel.addEventListener('keydown', function(e){ if (e.key === 'ArrowLeft') prevSlide(); if (e.key === 'ArrowRight') nextSlide(); });
-
-            // Touch / swipe support for mobile
-            let startX = null;
-            let deltaX = 0;
-            images.addEventListener('touchstart', function(e){ startX = e.touches[0].clientX; stopAutoplay(); }, {passive:true});
-            images.addEventListener('touchmove', function(e){ if (startX === null) return; deltaX = e.touches[0].clientX - startX; }, {passive:true});
-            images.addEventListener('touchend', function(e){
-                if (startX === null) return;
-                if (Math.abs(deltaX) > 40){ if (deltaX < 0) nextSlide(); else prevSlide(); }
-                startX = null; deltaX = 0; startAutoplay();
-            });
-
-            startAutoplay();
-        });
-
-        // Read-more collapse for long descriptions on small screens
-        function initReadMore() {
-            document.querySelectorAll('.game-description').forEach(desc => {
-                if (desc.dataset.rmInit === '1') return;
-                desc.dataset.rmInit = '1';
-                if (window.innerWidth <= 768 && desc.scrollHeight > 180) {
-                    desc.classList.add('collapsed');
-                    const btn = document.createElement('button');
-                    btn.className = 'read-more-btn';
-                    btn.type = 'button';
-                    btn.textContent = 'Подробнее';
-                    btn.addEventListener('click', function(){
-                        if (desc.classList.contains('collapsed')) { desc.classList.remove('collapsed'); this.textContent = 'Скрыть'; }
-                        else { desc.classList.add('collapsed'); this.textContent = 'Подробнее'; }
-                    });
-                    desc.parentNode.insertBefore(btn, desc.nextSibling);
-                }
-            });
-        }
-        window.addEventListener('DOMContentLoaded', initReadMore);
-        window.addEventListener('resize', function(){ if (window.innerWidth > 768) { document.querySelectorAll('.game-description').forEach(d=> d.classList.remove('collapsed')); } else { initReadMore(); } });
-
-        // Tabs: filter games by genre
-        document.querySelectorAll('.tab').forEach(tab => {
-            tab.addEventListener('click', function(){
-                document.querySelectorAll('.tab').forEach(t=> { t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
-                this.classList.add('active'); this.setAttribute('aria-selected','true');
-                const filter = this.dataset.filter;
-                document.querySelectorAll('.game-card').forEach(card => { if (filter === 'all') { card.style.display = ''; } else { card.style.display = card.dataset.genre === filter ? '' : 'none'; } });
-            });
-        });
-
-        // set active nav link based on hash
-        if (location.hash) setActiveNavLink(location.hash);
-    </script>
+    <dialog class="lightbox" aria-label="Просмотр скриншотов">
+        <div class="lightbox-toolbar">
+            <p class="lightbox-caption" aria-live="polite"></p>
+            <form method="dialog">
+                <button class="lightbox-button" aria-label="Закрыть" autofocus>×</button>
+            </form>
+        </div>
+        <img class="lightbox-image" alt="">
+        <div class="lightbox-controls">
+            <button type="button" class="lightbox-button" data-step="-1" aria-label="Предыдущий кадр">←</button>
+            <button type="button" class="lightbox-button" data-step="1" aria-label="Следующий кадр">→</button>
+        </div>
+    </dialog>
 </body>
 </html>
